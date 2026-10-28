@@ -1,4 +1,4 @@
-
+import re
 import json
 
 from app.core.llm_service import LLMService
@@ -23,6 +23,45 @@ class ChatEngine:
             raise ValueError("Question cannot be empty.")
 
         question = question.strip()
+        non_technical_inputs = {
+            "hi",
+            "hello",
+            "hey",
+            "how are you",
+            "tell me a joke",
+            "tell me a story",
+            "what is your favorite movie",
+            "who are you",
+            "what can you do",
+        }
+
+        if question.lower().strip(" ?!.") in non_technical_inputs:
+            raise ValueError(
+                "Please ask a software-development question about code, "
+                "errors, debugging, tests, or your repository."
+            )
+        abusive_terms = {
+            "idiot",
+            "moron",
+            "stupid",
+            "dumbass",
+            "fuck you",
+            "piece of shit",
+        }
+
+        normalized = question.lower()
+
+        if any(
+            re.search(
+                rf"\b{re.escape(term)}\b",
+                normalized,
+            )
+            for term in abusive_terms
+        ):
+            raise ValueError(
+                "Please keep the message respectful and ask a "
+                "software-development question."
+            )
 
         if len(question) > 4000:
             raise ValueError(

@@ -281,7 +281,26 @@ Analyze the problem and return the required JSON object.
             )
 
         normalized = re.sub(r"\s+", " ", cleaned.lower()).strip()
+        abusive_terms = {
+            "idiot",
+            "moron",
+            "stupid",
+            "dumbass",
+            "fuck you",
+            "piece of shit",
+        }
 
+        if any(
+            re.search(
+                rf"\b{re.escape(term)}\b",
+                normalized,
+            )
+            for term in abusive_terms
+        ):
+            raise ValueError(
+                "Please keep the message respectful and describe "
+                "your technical problem."
+            )
         # Exact non-technical inputs.
         if normalized in cls._INVALID_INPUTS:
             raise ValueError(
