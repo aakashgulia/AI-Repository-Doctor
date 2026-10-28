@@ -167,11 +167,37 @@ class TestRunner:
             repository_path
         )
 
-        cleaned_targets = [
-            target.strip()
-            for target in test_targets
-            if target and target.strip()
-        ]
+        cleaned_targets = []
+
+        for target in test_targets:
+            if not isinstance(target, str) or not target.strip():
+                continue
+
+            target = target.strip()
+
+            # Reject absolute paths and path traversal.
+            candidate = Path(target)
+
+            if candidate.is_absolute():
+                raise ValueError(
+                    "Test targets must be relative to the repository."
+                )
+
+            if ".." in candidate.parts:
+                raise ValueError(
+                    "Test targets cannot contain path traversal."
+                )
+
+            resolved_target = (path / candidate).resolve()
+
+            try:
+                resolved_target.relative_to(path)
+            except ValueError:
+                raise ValueError(
+                    "Test targets must remain inside the repository."
+                )
+
+            cleaned_targets.append(target)
 
         if not cleaned_targets:
             raise ValueError(

@@ -8,7 +8,7 @@ import sys
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.agents.chat_engine import ChatEngine
 from app.agents.diagnosis_engine import DiagnosisEngine
@@ -56,10 +56,12 @@ repository_manager = RepositoryManager()
 # ================================================================
 
 
+
 class DiagnoseRequest(BaseModel):
     problem: str = Field(
         ...,
         min_length=1,
+        max_length=4000,
         description="Developer problem to diagnose.",
     )
     repository_id: str | None = Field(
@@ -67,17 +69,35 @@ class DiagnoseRequest(BaseModel):
         description="Optional repository ID.",
     )
 
+    @field_validator("problem")
+    @classmethod
+    def validate_problem(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Problem cannot be empty or whitespace.")
+        return value
+
 
 class ChatRequest(BaseModel):
     question: str = Field(
         ...,
         min_length=1,
+        max_length=4000,
         description="Question about the repository.",
     )
     repository_id: str | None = Field(
         default=None,
         description="Optional repository ID.",
     )
+
+    @field_validator("question")
+    @classmethod
+    def validate_question(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Question cannot be empty or whitespace.")
+        return value
+
 
 
 class RepositoryCreateRequest(BaseModel):
