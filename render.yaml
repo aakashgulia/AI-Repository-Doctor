@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ai-repository-doctor-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: DATA_DIR
+        value: /app/data
+      - key: PYTHONUNBUFFERED
+        value: "1"

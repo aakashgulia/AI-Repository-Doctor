@@ -1,0 +1,26 @@
+# ================================================================
+# Docker Compose - Development Override
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# ================================================================
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "-m", "uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    volumes:
+      - ./app:/app/app:ro
+      - ./tests:/app/tests:ro
+      - ./data:/app/data
+      - ./reports:/app/reports
+    environment:
+      - DEBUG=true
+      - PYTHONUNBUFFERED=1
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"

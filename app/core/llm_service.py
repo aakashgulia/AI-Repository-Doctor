@@ -1,10 +1,16 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from groq import Groq
 
 
-load_dotenv()
+_project_root = Path(__file__).resolve().parent.parent.parent
+_env_path = _project_root / ".env"
+if _env_path.exists():
+    load_dotenv(_env_path)
+else:
+    load_dotenv()
 
 
 class LLMService:
@@ -20,7 +26,7 @@ class LLMService:
             )
 
         self.client = Groq(api_key=api_key)
-        self.model = "openai/gpt-oss-120b"
+        self.model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
     def generate(
         self,

@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import os
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+# Prevent git dubious ownership errors on Windows across environments
+os.environ.setdefault("GIT_CONFIG_PARAMETERS", "'safe.directory=*'")
 
 from git import BadName, InvalidGitRepositoryError, NoSuchPathError, Repo
 from git.diff import Diff

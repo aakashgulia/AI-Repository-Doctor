@@ -116,7 +116,7 @@ def test_build_summary_reports_no_regression_when_all_tests_pass():
     assert summary["regression_detected"] is False
 
 
-def test_analyze_runs_change_analysis_and_selected_tests():
+def test_analyze_runs_change_analysis_and_selected_tests(tmp_path):
     fake_change_analysis = {
         "from_commit": "commit-a",
         "to_commit": "commit-b",
@@ -181,7 +181,7 @@ def test_analyze_runs_change_analysis_and_selected_tests():
             )
 
             doctor = AutomatedDoctor(
-                repository_path="."
+                repository_path=str(tmp_path)
             )
 
             report = doctor.analyze(
@@ -195,7 +195,7 @@ def test_analyze_runs_change_analysis_and_selected_tests():
     )
 
     mock_test_runner.return_value.run_selected.assert_called_once_with(
-        repository_path=str(Path(".").resolve()),
+        repository_path=str(tmp_path.resolve()),
         test_targets=[
             "tests/test_tasks.py::test_complete_task"
         ],
@@ -211,9 +211,15 @@ def test_analyze_runs_change_analysis_and_selected_tests():
 
 
 def test_write_json_and_markdown_create_reports(tmp_path):
+    import git
+    repo_dir = tmp_path / "repo"
+    repo_dir.mkdir()
+    git.Repo.init(repo_dir)
+    reports_dir = tmp_path / "reports"
+
     doctor = AutomatedDoctor(
-        repository_path=".",
-        output_directory=str(tmp_path),
+        repository_path=str(repo_dir),
+        output_directory=str(reports_dir),
     )
 
     report = {

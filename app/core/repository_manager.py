@@ -79,8 +79,13 @@ class RepositoryManager:
 
             connection.commit()
 
+    @staticmethod
+    def _clean_path_str(repository_path: str) -> str:
+        return str(repository_path).strip().strip('"').strip("'").strip()
+
     def validate_repository(self, repository_path: str) -> Path:
-        path = Path(repository_path).expanduser().resolve()
+        clean_path = self._clean_path_str(repository_path)
+        path = Path(clean_path).expanduser().resolve()
 
         if not path.exists():
             raise ValueError(f"Repository path does not exist: {path}")
@@ -91,16 +96,19 @@ class RepositoryManager:
         return path
 
     def is_git_repository(self, repository_path: str) -> bool:
-        path = Path(repository_path).resolve()
+        clean_path = self._clean_path_str(repository_path)
+        path = Path(clean_path).resolve()
         return (path / ".git").exists()
 
     def get_repository_name(self, repository_path: str) -> str:
-        path = Path(repository_path).resolve()
+        clean_path = self._clean_path_str(repository_path)
+        path = Path(clean_path).resolve()
         return path.name
 
     def _generate_repository_id(self, name: str, repository_path: str) -> str:
+        clean_path = self._clean_path_str(repository_path)
         path_hash = hashlib.sha256(
-            str(Path(repository_path).resolve()).encode("utf-8")
+            str(Path(clean_path).resolve()).encode("utf-8")
         ).hexdigest()[:8]
 
         safe_name = "".join(
