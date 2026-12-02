@@ -54,6 +54,7 @@ app/api/main.before-*.py
 frontend/src/*.backup.tsx
 frontend/src/App.before-*.tsx
 data/*.zip
+!data/sample-ecommerce-repo.zip
 data/uploads/*.zip
 
 data/active_repository.txt

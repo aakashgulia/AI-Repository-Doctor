@@ -241,6 +241,16 @@ class ApplyFixRequest(BaseModel):
 # ================================================================
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "AI Repository Doctor API",
+        "status": "running",
+        "health": "/health",
+        "docs": "/docs",
+    }
+
+
 @app.get("/health")
 def health():
     return {
