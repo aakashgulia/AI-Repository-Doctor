@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: doctor-backend
+  namespace: repository-doctor
+  labels:
+    app: doctor-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: doctor-backend
+  template:
+    metadata:
+      labels:
+        app: doctor-backend
+    spec:
+      containers:
+        - name: backend
+          image: ai-repository-doctor-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: doctor-config
+            - secretRef:
+                name: doctor-secrets
+          volumeMounts:
+            - name: doctor-data
+              mountPath: /app/data
+            - name: doctor-reports
+              mountPath: /app/reports
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+      volumes:
+        - name: doctor-data
+          persistentVolumeClaim:
+            claimName: doctor-data-pvc
+        - name: doctor-reports
+          persistentVolumeClaim:
+            claimName: doctor-reports-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: repository-doctor
+  labels:
+    app: doctor-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: doctor-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

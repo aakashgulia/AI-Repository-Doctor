@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: doctor-config
+  namespace: repository-doctor
+data:
+  GROQ_MODEL: "llama-3.3-70b-versatile"
+  DATA_DIR: "/app/data"
+  PYTHONUNBUFFERED: "1"
